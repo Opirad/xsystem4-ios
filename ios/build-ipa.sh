@@ -12,7 +12,7 @@ OUT_IPA="$ROOT_DIR/Rance03_iOS.ipa"
 echo "==> Configuring CMake superbuild ($IOS_PLATFORM, $BUILD_TYPE)..."
 cmake -S "$SCRIPT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
-  -DIOS_PLATFORM="$IOS_PLATFORM" \
+  -DXSYS4_IOS_PLATFORM="$IOS_PLATFORM" \
   -DIOS_DEPLOYMENT_TARGET=14.0
 
 echo "==> Building static dependencies and libxsystem4.a..."
