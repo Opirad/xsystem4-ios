@@ -85,8 +85,12 @@ ExternalProject_Add(
   URL https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.0/libjpeg-turbo-3.1.0.tar.gz
   URL_HASH SHA1=ba3c0152f14a504018de19c9f62250d8f3351525
   CMAKE_ARGS ${COMMON_CMAKE_ARGS}
+             -DCMAKE_SYSTEM_PROCESSOR=aarch64
              -DENABLE_SHARED=OFF
              -DENABLE_STATIC=ON
+             -DWITH_SIMD=ON
+             -DWITH_JAVA=OFF
+             -DWITH_TURBOJPEG=ON
 )
 
 ExternalProject_Add(
@@ -140,6 +144,8 @@ ExternalProject_Add(
     "AR=${IOS_AR}"
     "RANLIB=${IOS_RANLIB}"
     "CFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG} -O2"
+  BUILD_COMMAND make -j4
+  INSTALL_COMMAND make install
 )
 
 ExternalProject_Add(
