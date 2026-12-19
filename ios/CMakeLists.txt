@@ -138,13 +138,18 @@ ExternalProject_Add(
     --disable-structs
     --disable-raw-api
     --disable-docs
+    --disable-exec-static-tramp
+    --disable-closures
     "CC=${LIBFFI_CC}"
     "CXX=${LIBFFI_CC}"
     "AS=${LIBFFI_CC}"
+    "CCAS=${LIBFFI_CC}"
     "AR=${IOS_AR}"
     "RANLIB=${IOS_RANLIB}"
     "CFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG} -O2"
-  BUILD_COMMAND make -j4
+    "CCASFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG}"
+    "LDFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG}"
+  BUILD_COMMAND make -j4 V=1
   INSTALL_COMMAND make install
 )
 

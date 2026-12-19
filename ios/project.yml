@@ -23,6 +23,7 @@ settings:
       - $(SRCROOT)/../build-ios/stage/lib
     OTHER_LDFLAGS:
       - -force_load $(SRCROOT)/../build-ios/stage/lib/libxsystem4.a
+      - -lSDL2main
       - -lSDL2
       - -lsys4
       - -lfreetype
@@ -33,6 +34,7 @@ settings:
       - -logg
       - -lturbojpeg
       - -lwebp
+      - -lsharpyuv
       - -lpng16
       - -ldeflate
       - -lffi
@@ -78,4 +80,5 @@ targets:
       - sdk: UIKit.framework
       - sdk: Foundation.framework
       - sdk: Metal.framework
+      - sdk: CoreMedia.framework
       - sdk: UniformTypeIdentifiers.framework

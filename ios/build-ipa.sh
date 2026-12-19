@@ -31,6 +31,9 @@ if [ -f "$STAGE_DIR/lib/liblibdeflate.a" ] && [ ! -f "$STAGE_DIR/lib/libdeflate.
   cp -f "$STAGE_DIR/lib/liblibdeflate.a" "$STAGE_DIR/lib/libdeflate.a"
 fi
 
+echo "==> Staged libraries:"
+ls -la "$STAGE_DIR/lib"
+
 echo "==> Generating Xcode project via XcodeGen..."
 (cd "$SCRIPT_DIR" && xcodegen generate)
 
