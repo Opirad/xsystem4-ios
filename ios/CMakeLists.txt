@@ -116,6 +116,7 @@ ExternalProject_Add(
   URL_HASH SHA256=b213cb381fbb1175327bd708a77aab708a05adde7b471bc267bd15ac99893631
   CMAKE_ARGS ${COMMON_CMAKE_ARGS}
              -DPNG_SHARED=OFF
+             -DPNG_FRAMEWORK=OFF
              -DPNG_STATIC=ON
              -DPNG_TESTS=OFF
              -DPNG_ARM_NEON=on
@@ -149,7 +150,7 @@ ExternalProject_Add(
     "CFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG} -O2"
     "CCASFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG}"
     "LDFLAGS=-arch arm64 -isysroot ${IOS_SYSROOT} ${IOS_MIN_FLAG}"
-  BUILD_COMMAND make -j4 V=1
+  BUILD_COMMAND sh -c "sed -i '' 's/#define HAVE_AS_CFI_PSEUDO_OP 1/#undef HAVE_AS_CFI_PSEUDO_OP/' fficonfig.h && make -j4"
   INSTALL_COMMAND make install
 )
 

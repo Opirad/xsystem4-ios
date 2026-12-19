@@ -81,4 +81,5 @@ targets:
       - sdk: Foundation.framework
       - sdk: Metal.framework
       - sdk: CoreMedia.framework
+      - sdk: CoreVideo.framework
       - sdk: UniformTypeIdentifiers.framework
