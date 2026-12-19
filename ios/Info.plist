@@ -45,6 +45,6 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Save game screenshots to your Photos library.</string>
+	<string>Сохранение скриншотов игры в приложение «Фото».</string>
 </dict>
 </plist>

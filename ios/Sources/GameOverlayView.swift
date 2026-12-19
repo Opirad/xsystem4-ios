@@ -191,7 +191,7 @@ final class GameOverlayView: UIView {
         okBtn.layer.borderColor = UIColor(red: 96/255, green: 165/255, blue: 250/255, alpha: 0.65).cgColor
         bindKeyButton(okBtn, scancode: Self.scancodeReturn)
 
-        let backBtn = makeGlassButton(title: "Back", width: 80, height: 46, cornerRadius: 15, fontSize: 14)
+        let backBtn = makeGlassButton(title: "Назад", width: 80, height: 46, cornerRadius: 15, fontSize: 13)
         backBtn.alpha = 0.90
         backBtn.addAction(UIAction { [weak self, weak backBtn] _ in
             guard let self = self, !self.editMode else { return }
@@ -204,7 +204,7 @@ final class GameOverlayView: UIView {
             xsystem4_ios_send_right_click()
         }, for: .touchUpInside)
 
-        let logBtn = makeGlassButton(title: "Log", width: 80, height: 44, cornerRadius: 14, fontSize: 14)
+        let logBtn = makeGlassButton(title: "Лог", width: 80, height: 44, cornerRadius: 14, fontSize: 13)
         logBtn.alpha = 0.90
         logBtn.addAction(UIAction { [weak self] _ in
             guard let self = self, !self.editMode else { return }
@@ -212,10 +212,10 @@ final class GameOverlayView: UIView {
             xsystem4_ios_send_wheel(1)
         }, for: .touchUpInside)
 
-        let autoBtn = makeGlassButton(title: "Auto", width: 80, height: 44, cornerRadius: 14, fontSize: 14)
+        let autoBtn = makeGlassButton(title: "Авто", width: 80, height: 44, cornerRadius: 14, fontSize: 13)
         bindKeyButton(autoBtn, scancode: Self.scancodeA)
 
-        let skipBtn = makeGlassButton(title: "Skip", width: 80, height: 44, cornerRadius: 14, fontSize: 14)
+        let skipBtn = makeGlassButton(title: "Скип", width: 80, height: 44, cornerRadius: 14, fontSize: 13)
         skipBtn.alpha = 0.90
         skipBtn.addAction(UIAction { [weak self] _ in self?.startSkip() }, for: .touchDown)
         skipBtn.addAction(UIAction { [weak self] _ in self?.stopSkip() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
@@ -264,7 +264,7 @@ final class GameOverlayView: UIView {
 
         // Edit mode floating hint banner
         editBanner.translatesAutoresizingMaskIntoConstraints = false
-        editBanner.text = "  Drag controls to reposition • Open ⚙ → Done Moving  "
+        editBanner.text = "  Перетащите кнопки • Откройте ⚙ → Готово  "
         editBanner.textColor = .white
         editBanner.font = .systemFont(ofSize: 12, weight: .semibold)
         editBanner.backgroundColor = UIColor(red: 59/255, green: 130/255, blue: 246/255, alpha: 0.90)
@@ -349,36 +349,36 @@ final class GameOverlayView: UIView {
 
     private func showSettingsSheet() {
         guard let vc = window?.rootViewController else { return }
-        let alert = UIAlertController(title: "Gamepad Settings", message: nil, preferredStyle: .actionSheet)
-        alert.addAction(UIAlertAction(title: editMode ? "Done Moving" : "Move Buttons", style: .default) { [weak self] _ in
+        let alert = UIAlertController(title: "Настройки геймпада", message: nil, preferredStyle: .actionSheet)
+        alert.addAction(UIAlertAction(title: editMode ? "Готово" : "Переместить кнопки", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.setEditMode(!self.editMode)
         })
-        alert.addAction(UIAlertAction(title: "Size +10% (\(scalePercent)%)", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Размер +10% (\(scalePercent)%)", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.scalePercent = min(180, self.scalePercent + 10)
             self.prefs.set(self.scalePercent, forKey: "pad_scale_percent")
             self.applyTransformAndAlpha()
         })
-        alert.addAction(UIAlertAction(title: "Size -10% (\(scalePercent)%)", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Размер -10% (\(scalePercent)%)", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.scalePercent = max(70, self.scalePercent - 10)
             self.prefs.set(self.scalePercent, forKey: "pad_scale_percent")
             self.applyTransformAndAlpha()
         })
-        alert.addAction(UIAlertAction(title: "Opacity +15% (\(alphaPercent)%)", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Прозрачность +15% (\(alphaPercent)%)", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.alphaPercent = min(100, self.alphaPercent + 15)
             self.prefs.set(self.alphaPercent, forKey: "pad_alpha_percent")
             self.applyTransformAndAlpha()
         })
-        alert.addAction(UIAlertAction(title: "Opacity -15% (\(alphaPercent)%)", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Прозрачность -15% (\(alphaPercent)%)", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.alphaPercent = max(20, self.alphaPercent - 15)
             self.prefs.set(self.alphaPercent, forKey: "pad_alpha_percent")
             self.applyTransformAndAlpha()
         })
-        alert.addAction(UIAlertAction(title: "Reset Layout", style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Сбросить расположение", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
             self.scalePercent = 100
             self.alphaPercent = 85
@@ -391,7 +391,7 @@ final class GameOverlayView: UIView {
             self.setEditMode(false)
             self.applyTransformAndAlpha()
         })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
         if let pop = alert.popoverPresentationController {
             pop.sourceView = topRightBar
             pop.sourceRect = topRightBar.bounds

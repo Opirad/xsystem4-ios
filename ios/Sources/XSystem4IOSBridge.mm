@@ -238,7 +238,7 @@ bool xsystem4_ios_play_movie(const char *path, int volume)
         [container.layer addSublayer:layer];
 
         UIButton *skipBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-        [skipBtn setTitle:@"Skip" forState:UIControlStateNormal];
+        [skipBtn setTitle:@"Пропуск" forState:UIControlStateNormal];
         [skipBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
         skipBtn.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.55];
         skipBtn.layer.cornerRadius = 10.0;
@@ -456,7 +456,21 @@ int SDL_main(int argc, char *argv[])
         __block NSString *selectedSaveDir = nil;
         __block NSString *selectedEncoding = @"sjis";
 
-        UIWindow *launcherWindow = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
+        UIWindow *launcherWindow = nil;
+        UIWindowScene *activeScene = nil;
+        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+            if ([scene isKindOfClass:[UIWindowScene class]] &&
+                (scene.activationState == UISceneActivationStateForegroundActive ||
+                 scene.activationState == UISceneActivationStateForegroundInactive)) {
+                activeScene = (UIWindowScene *)scene;
+                break;
+            }
+        }
+        if (activeScene) {
+            launcherWindow = [[UIWindow alloc] initWithWindowScene:activeScene];
+        } else {
+            launcherWindow = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
+        }
         LauncherViewController *launcherVC = [[LauncherViewController alloc] init];
         launcherVC.onLaunchGame = ^(NSString *gameRoot, NSString *saveDir, NSString *encoding) {
             selectedGameRoot = [gameRoot copy];

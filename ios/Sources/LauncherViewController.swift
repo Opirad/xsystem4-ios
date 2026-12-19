@@ -23,10 +23,13 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
     private var games: [GameEntry] = []
     private var pickerMode: PickerMode = .gameFolder
 
+    private let headerBanner = UIView()
+    private let headerGradient = CAGradientLayer()
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let encodingSegment = UISegmentedControl(items: ["Shift-JIS", "GBK"])
     private let toastLabel = UILabel()
     private var toastWorkItem: DispatchWorkItem?
+    private var progressAlert: UIAlertController?
 
     private let bgColor = UIColor(red: 14/255, green: 17/255, blue: 23/255, alpha: 1.0)
     private let cardColor = UIColor(red: 24/255, green: 29/255, blue: 39/255, alpha: 1.0)
@@ -42,6 +45,11 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         setupTableView()
         setupToast()
         reloadGames()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        headerGradient.frame = headerBanner.bounds
     }
 
     private func setupNavBar() {
@@ -63,7 +71,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             action: #selector(reloadGames)
         )
         let importItem = UIBarButtonItem(
-            image: UIImage(systemName: "folder.badge.plus"),
+            title: "Импорт",
             style: .done,
             target: self,
             action: #selector(importGameFolder)
@@ -73,68 +81,60 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
     }
 
     private func setupHeader() {
-        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 112))
-        header.backgroundColor = .clear
+        headerBanner.translatesAutoresizingMaskIntoConstraints = false
+        headerBanner.layer.cornerRadius = 14
+        headerBanner.clipsToBounds = true
+        headerBanner.layer.borderWidth = 1
+        headerBanner.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
 
-        let banner = UIView()
-        banner.translatesAutoresizingMaskIntoConstraints = false
-        banner.layer.cornerRadius = 18
-        banner.clipsToBounds = true
-        header.addSubview(banner)
-
-        let gradient = CAGradientLayer()
-        gradient.colors = [
+        headerGradient.colors = [
             UIColor(red: 30/255, green: 41/255, blue: 68/255, alpha: 1.0).cgColor,
             UIColor(red: 19/255, green: 24/255, blue: 34/255, alpha: 1.0).cgColor,
         ]
-        gradient.startPoint = CGPoint(x: 0, y: 0)
-        gradient.endPoint = CGPoint(x: 1, y: 1)
-        gradient.frame = CGRect(x: 0, y: 0, width: 1000, height: 120)
-        banner.layer.insertSublayer(gradient, at: 0)
-        banner.layer.borderWidth = 1
-        banner.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
+        headerGradient.startPoint = CGPoint(x: 0, y: 0)
+        headerGradient.endPoint = CGPoint(x: 1, y: 1)
+        headerBanner.layer.insertSublayer(headerGradient, at: 0)
 
         let titleLabel = UILabel()
-        titleLabel.text = "Game Library"
+        titleLabel.text = "Библиотека игр"
         titleLabel.textColor = .white
-        titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
+        titleLabel.font = .systemFont(ofSize: 17, weight: .bold)
 
         let subLabel = UILabel()
-        subLabel.text = "Tap Play to launch • Quick ZIP save backup & restore"
+        subLabel.text = "Быстрый запуск и ZIP-бэкап сохранений"
         subLabel.textColor = UIColor.white.withAlphaComponent(0.65)
-        subLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        subLabel.font = .systemFont(ofSize: 11, weight: .medium)
 
         encodingSegment.selectedSegmentIndex = 0
         encodingSegment.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         encodingSegment.selectedSegmentTintColor = accentBlue
-        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
-        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white.withAlphaComponent(0.75)], for: .normal)
+        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white, .font: UIFont.systemFont(ofSize: 12, weight: .semibold)], for: .selected)
+        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white.withAlphaComponent(0.75), .font: UIFont.systemFont(ofSize: 12, weight: .medium)], for: .normal)
+        encodingSegment.widthAnchor.constraint(equalToConstant: 146).isActive = true
 
         let textStack = UIStackView(arrangedSubviews: [titleLabel, subLabel])
         textStack.axis = .vertical
-        textStack.spacing = 4
+        textStack.spacing = 2
 
         let row = UIStackView(arrangedSubviews: [textStack, encodingSegment])
         row.axis = .horizontal
         row.alignment = .center
         row.spacing = 12
         row.translatesAutoresizingMaskIntoConstraints = false
-        banner.addSubview(row)
+        headerBanner.addSubview(row)
 
-        encodingSegment.widthAnchor.constraint(equalToConstant: 148).isActive = true
+        view.addSubview(headerBanner)
 
         NSLayoutConstraint.activate([
-            banner.topAnchor.constraint(equalTo: header.topAnchor, constant: 10),
-            banner.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
-            banner.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
-            banner.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -10),
+            headerBanner.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
+            headerBanner.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            headerBanner.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            headerBanner.heightAnchor.constraint(equalToConstant: 56),
 
-            row.leadingAnchor.constraint(equalTo: banner.leadingAnchor, constant: 18),
-            row.trailingAnchor.constraint(equalTo: banner.trailingAnchor, constant: -18),
-            row.centerYAnchor.constraint(equalTo: banner.centerYAnchor),
+            row.leadingAnchor.constraint(equalTo: headerBanner.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: headerBanner.trailingAnchor, constant: -14),
+            row.centerYAnchor.constraint(equalTo: headerBanner.centerYAnchor),
         ])
-
-        tableView.tableHeaderView = header
     }
 
     private func setupTableView() {
@@ -144,13 +144,13 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(GameCardCell.self, forCellReuseIdentifier: GameCardCell.reuseId)
-        tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 80, right: 0)
+        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 24, right: 0)
         view.addSubview(tableView)
 
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tableView.topAnchor.constraint(equalTo: headerBanner.bottomAnchor, constant: 6),
+            tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
     }
@@ -171,8 +171,8 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
 
         NSLayoutConstraint.activate([
             toastLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            toastLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -18),
-            toastLabel.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.86),
+            toastLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -14),
+            toastLabel.widthAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.widthAnchor, multiplier: 0.86),
             toastLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 36),
         ])
     }
@@ -189,7 +189,31 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             }
         }
         toastWorkItem = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4, execute: item)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6, execute: item)
+    }
+
+    private func showProgress(_ message: String) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.color = .white
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        spinner.startAnimating()
+        alert.view.addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerYAnchor.constraint(equalTo: alert.view.centerYAnchor),
+            spinner.leadingAnchor.constraint(equalTo: alert.view.leadingAnchor, constant: 20),
+        ])
+        progressAlert = alert
+        present(alert, animated: true)
+    }
+
+    private func hideProgress(_ completion: (() -> Void)? = nil) {
+        guard let alert = progressAlert else {
+            completion?()
+            return
+        }
+        progressAlert = nil
+        alert.dismiss(animated: true, completion: completion)
     }
 
     private func documentsURL() -> URL {
@@ -302,7 +326,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         let card = UIView()
         card.translatesAutoresizingMaskIntoConstraints = false
         card.backgroundColor = cardColor
-        card.layer.cornerRadius = 20
+        card.layer.cornerRadius = 18
         card.layer.borderWidth = 1
         card.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
         container.addSubview(card)
@@ -310,49 +334,59 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         let icon = UIImageView(image: UIImage(systemName: "folder.badge.plus"))
         icon.tintColor = accentBlue
         icon.contentMode = .scaleAspectFit
-        icon.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 36).isActive = true
 
         let titleLbl = UILabel()
-        titleLbl.text = "No Games Found"
+        titleLbl.text = "Игры не найдены"
         titleLbl.textColor = .white
-        titleLbl.font = .systemFont(ofSize: 20, weight: .bold)
-        titleLbl.textAlignment = .center
+        titleLbl.font = .systemFont(ofSize: 18, weight: .bold)
 
         let descLbl = UILabel()
-        descLbl.text = "Copy a game folder (e.g. Rance03 with AliceStart.ini, Rance03.ain, *.afa, *.fnl) into:\nFiles app → On My iPhone → XSystem4"
-        descLbl.textColor = UIColor.white.withAlphaComponent(0.7)
-        descLbl.font = .systemFont(ofSize: 13)
+        descLbl.text = "Скопируйте папку с игрой (например, Rance03 с AliceStart.ini, Rance03.ain, *.afa, *.fnl) в: Файлы → На iPhone → XSystem4"
+        descLbl.textColor = UIColor.white.withAlphaComponent(0.72)
+        descLbl.font = .systemFont(ofSize: 12)
         descLbl.numberOfLines = 0
-        descLbl.textAlignment = .center
+
+        let textStack = UIStackView(arrangedSubviews: [titleLbl, descLbl])
+        textStack.axis = .vertical
+        textStack.spacing = 4
+
+        let topRow = UIStackView(arrangedSubviews: [icon, textStack])
+        topRow.axis = .horizontal
+        topRow.alignment = .center
+        topRow.spacing = 14
 
         let importBtn = UIButton(type: .system)
-        importBtn.setTitle("Import Game Folder", for: .normal)
+        importBtn.setTitle(" Импортировать папку с игрой", for: .normal)
         importBtn.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         importBtn.tintColor = .white
         importBtn.backgroundColor = accentBlue
         importBtn.layer.cornerRadius = 12
-        importBtn.contentEdgeInsets = UIEdgeInsets(top: 12, left: 20, bottom: 12, right: 20)
-        importBtn.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        importBtn.contentEdgeInsets = UIEdgeInsets(top: 10, left: 18, bottom: 10, right: 18)
+        importBtn.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
         importBtn.addTarget(self, action: #selector(importGameFolder), for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [icon, titleLbl, descLbl, importBtn])
+        let stack = UIStackView(arrangedSubviews: [topRow, importBtn])
         stack.axis = .vertical
         stack.alignment = .center
-        stack.spacing = 12
+        stack.spacing = 14
         stack.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(stack)
 
         NSLayoutConstraint.activate([
             card.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            card.centerYAnchor.constraint(equalTo: container.centerYAnchor, constant: 24),
-            card.widthAnchor.constraint(lessThanOrEqualToConstant: 460),
-            card.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor, constant: 24),
-            card.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -24),
+            card.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            card.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            card.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor, constant: 20),
+            card.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -20),
 
-            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 28),
-            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -28),
-            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 24),
-            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -24),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 20),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22),
+            topRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
 
         tableView.backgroundView = container
@@ -360,7 +394,8 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
 
     @objc private func importGameFolder() {
         pickerMode = .gameFolder
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: true)
+        // Note: asCopy MUST NOT be true for .folder (causes NSInvalidArgumentException crash on iOS).
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
         picker.delegate = self
         picker.allowsMultipleSelection = false
         present(picker, animated: true)
@@ -378,7 +413,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let saveDir = saveDirURL(for: entry.folderName)
         guard entry.saveFileCount > 0, FileManager.default.fileExists(atPath: saveDir.path) else {
-            showToast("No save files to export yet")
+            showToast("Нет сохранений для экспорта")
             return
         }
 
@@ -402,14 +437,14 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         }
 
         if let err = coordError ?? copyError {
-            showToast("Export failed: \(err.localizedDescription)")
+            showToast("Ошибка экспорта: \(err.localizedDescription)")
             return
         }
 
         let activity = UIActivityViewController(activityItems: [dstZip], applicationActivities: nil)
         activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
             if completed {
-                self?.showToast("Saves exported (\(zipName))")
+                self?.showToast("Сохранения экспортированы (\(zipName))")
             }
         }
         if let pop = activity.popoverPresentationController {
@@ -422,11 +457,11 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
     private func showImportSavesMenu(for entry: GameEntry, sourceView: UIView) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let sheet = UIAlertController(
-            title: "Import Saves — \(entry.folderName)",
-            message: "Choose a backup format to restore into this game's save folder.",
+            title: "Импорт сохранений — \(entry.folderName)",
+            message: "Выберите архив, папку или отдельные файлы сохранений.",
             preferredStyle: .actionSheet
         )
-        sheet.addAction(UIAlertAction(title: "Import ZIP Backup (.zip)", style: .default) { [weak self] _ in
+        sheet.addAction(UIAlertAction(title: "Импорт ZIP-архива (.zip)", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.pickerMode = .saveZip(entry)
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.zip], asCopy: true)
@@ -434,15 +469,16 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             picker.allowsMultipleSelection = false
             self.present(picker, animated: true)
         })
-        sheet.addAction(UIAlertAction(title: "Import Save Folder", style: .default) { [weak self] _ in
+        sheet.addAction(UIAlertAction(title: "Импорт папки сохранений", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.pickerMode = .saveFolder(entry)
-            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: true)
+            // Note: asCopy MUST NOT be true for .folder.
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
             picker.delegate = self
             picker.allowsMultipleSelection = false
             self.present(picker, animated: true)
         })
-        sheet.addAction(UIAlertAction(title: "Import Save Files (.asd / .rsm / .json)", style: .default) { [weak self] _ in
+        sheet.addAction(UIAlertAction(title: "Импорт файлов (.asd / .rsm / .json)", style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.pickerMode = .saveFiles(entry)
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
@@ -450,7 +486,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             picker.allowsMultipleSelection = true
             self.present(picker, animated: true)
         })
-        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        sheet.addAction(UIAlertAction(title: "Отмена", style: .cancel))
         if let pop = sheet.popoverPresentationController {
             pop.sourceView = sourceView
             pop.sourceRect = sourceView.bounds
@@ -486,16 +522,29 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
 
         switch pickerMode {
         case .gameFolder:
-            let dst = documentsURL().appendingPathComponent(firstURL.lastPathComponent)
-            do {
+            let folderName = firstURL.lastPathComponent
+            let dst = documentsURL().appendingPathComponent(folderName)
+            showProgress("Копирование «\(folderName)»…")
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let scoped = firstURL.startAccessingSecurityScopedResource()
                 defer { if scoped { firstURL.stopAccessingSecurityScopedResource() } }
-                if fm.fileExists(atPath: dst.path) { try fm.removeItem(at: dst) }
-                try fm.copyItem(at: firstURL, to: dst)
-                reloadGames()
-                showToast("Imported game: \(firstURL.lastPathComponent)")
-            } catch {
-                showToast("Import failed: \(error.localizedDescription)")
+                var copyErr: Error?
+                do {
+                    if fm.fileExists(atPath: dst.path) { try fm.removeItem(at: dst) }
+                    try fm.copyItem(at: firstURL, to: dst)
+                } catch {
+                    copyErr = error
+                }
+                DispatchQueue.main.async {
+                    self?.hideProgress {
+                        if let err = copyErr {
+                            self?.showToast("Ошибка импорта: \(err.localizedDescription)")
+                        } else {
+                            self?.reloadGames()
+                            self?.showToast("Игра добавлена: \(folderName)")
+                        }
+                    }
+                }
             }
 
         case .saveZip(let entry):
@@ -505,7 +554,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             defer { try? fm.removeItem(at: tempExtract) }
             let ok = xsystem4_ios_unzip_to_dir(firstURL.path, tempExtract.path)
             guard ok else {
-                showToast("Failed to extract ZIP backup")
+                showToast("Не удалось распаковать ZIP-архив")
                 return
             }
             flattenSingleWrapperFolderIfNeeded(in: tempExtract, matching: entry.folderName)
@@ -519,9 +568,9 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
                     try fm.moveItem(at: item, to: target)
                 }
                 reloadGames()
-                showToast("Saves restored for \(entry.folderName)")
+                showToast("Сохранения восстановлены: \(entry.folderName)")
             } catch {
-                showToast("Restore failed: \(error.localizedDescription)")
+                showToast("Ошибка восстановления: \(error.localizedDescription)")
             }
 
         case .saveFolder(let entry):
@@ -538,9 +587,9 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
                 }
                 flattenSingleWrapperFolderIfNeeded(in: saveDir, matching: entry.folderName)
                 reloadGames()
-                showToast("Save folder imported for \(entry.folderName)")
+                showToast("Папка сохранений импортирована")
             } catch {
-                showToast("Import failed: \(error.localizedDescription)")
+                showToast("Ошибка импорта: \(error.localizedDescription)")
             }
 
         case .saveFiles(let entry):
@@ -557,9 +606,9 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
                     copied += 1
                 }
                 reloadGames()
-                showToast("Imported \(copied) save file(s)")
+                showToast("Импортировано файлов: \(copied)")
             } catch {
-                showToast("Import failed: \(error.localizedDescription)")
+                showToast("Ошибка импорта: \(error.localizedDescription)")
             }
         }
     }
@@ -574,9 +623,9 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         let saveText: String
         if entry.saveFileCount > 0 {
             let kb = max(1, Int((entry.saveBytes + 1023) / 1024))
-            saveText = "\(entry.saveFileCount) save file(s) • \(kb) KB"
+            saveText = "Сохранений: \(entry.saveFileCount) • \(kb) КБ"
         } else {
-            saveText = "No saves yet"
+            saveText = "Сохранений пока нет"
         }
         cell.configure(
             title: entry.title,
@@ -615,14 +664,14 @@ private final class GameCardCell: UITableViewCell {
 
         card.translatesAutoresizingMaskIntoConstraints = false
         card.backgroundColor = UIColor(red: 24/255, green: 29/255, blue: 39/255, alpha: 1.0)
-        card.layer.cornerRadius = 18
+        card.layer.cornerRadius = 16
         card.layer.borderWidth = 1
         card.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
         contentView.addSubview(card)
 
         iconBox.translatesAutoresizingMaskIntoConstraints = false
         iconBox.backgroundColor = UIColor(red: 59/255, green: 130/255, blue: 246/255, alpha: 0.20)
-        iconBox.layer.cornerRadius = 14
+        iconBox.layer.cornerRadius = 12
         iconBox.layer.borderWidth = 1
         iconBox.layer.borderColor = UIColor(red: 59/255, green: 130/255, blue: 246/255, alpha: 0.45).cgColor
         iconView.tintColor = UIColor(red: 96/255, green: 165/255, blue: 250/255, alpha: 1.0)
@@ -631,7 +680,7 @@ private final class GameCardCell: UITableViewCell {
         iconBox.addSubview(iconView)
 
         titleLabel.textColor = .white
-        titleLabel.font = .systemFont(ofSize: 18, weight: .bold)
+        titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
 
         folderLabel.textColor = UIColor.white.withAlphaComponent(0.6)
         folderLabel.font = .systemFont(ofSize: 12, weight: .medium)
@@ -639,11 +688,11 @@ private final class GameCardCell: UITableViewCell {
         saveBadge.textColor = UIColor(red: 147/255, green: 197/255, blue: 253/255, alpha: 1.0)
         saveBadge.font = .systemFont(ofSize: 12, weight: .semibold)
 
-        stylePill(playBtn, title: "Play", icon: "play.fill",
+        stylePill(playBtn, title: "Играть", icon: "play.fill",
                   bg: UIColor(red: 59/255, green: 130/255, blue: 246/255, alpha: 1.0), fg: .white)
-        stylePill(exportBtn, title: "Export", icon: "square.and.arrow.up",
+        stylePill(exportBtn, title: "Экспорт", icon: "square.and.arrow.up",
                   bg: UIColor.white.withAlphaComponent(0.08), fg: .white)
-        stylePill(importBtn, title: "Import", icon: "square.and.arrow.down",
+        stylePill(importBtn, title: "Импорт", icon: "square.and.arrow.down",
                   bg: UIColor.white.withAlphaComponent(0.08), fg: .white)
 
         playBtn.addTarget(self, action: #selector(handlePlay), for: .touchUpInside)
@@ -652,45 +701,45 @@ private final class GameCardCell: UITableViewCell {
 
         let infoStack = UIStackView(arrangedSubviews: [titleLabel, folderLabel, saveBadge])
         infoStack.axis = .vertical
-        infoStack.spacing = 3
+        infoStack.spacing = 2
 
         let topRow = UIStackView(arrangedSubviews: [iconBox, infoStack])
         topRow.axis = .horizontal
         topRow.alignment = .center
-        topRow.spacing = 14
+        topRow.spacing = 12
 
         let actionRow = UIStackView(arrangedSubviews: [playBtn, exportBtn, importBtn])
         actionRow.axis = .horizontal
-        actionRow.spacing = 10
+        actionRow.spacing = 8
         actionRow.distribution = .fillEqually
 
         let mainStack = UIStackView(arrangedSubviews: [topRow, actionRow])
         mainStack.axis = .vertical
-        mainStack.spacing = 14
+        mainStack.spacing = 12
         mainStack.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(mainStack)
 
         NSLayoutConstraint.activate([
-            card.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
-            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+            card.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 5),
+            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -5),
             card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
 
-            iconBox.widthAnchor.constraint(equalToConstant: 52),
-            iconBox.heightAnchor.constraint(equalToConstant: 52),
+            iconBox.widthAnchor.constraint(equalToConstant: 46),
+            iconBox.heightAnchor.constraint(equalToConstant: 46),
             iconView.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor),
-            iconView.widthAnchor.constraint(equalToConstant: 26),
-            iconView.heightAnchor.constraint(equalToConstant: 26),
+            iconView.widthAnchor.constraint(equalToConstant: 24),
+            iconView.heightAnchor.constraint(equalToConstant: 24),
 
-            playBtn.heightAnchor.constraint(equalToConstant: 40),
-            exportBtn.heightAnchor.constraint(equalToConstant: 40),
-            importBtn.heightAnchor.constraint(equalToConstant: 40),
+            playBtn.heightAnchor.constraint(equalToConstant: 36),
+            exportBtn.heightAnchor.constraint(equalToConstant: 36),
+            importBtn.heightAnchor.constraint(equalToConstant: 36),
 
-            mainStack.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
-            mainStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16),
-            mainStack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            mainStack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            mainStack.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
+            mainStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14),
+            mainStack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
+            mainStack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
         ])
     }
 
@@ -704,8 +753,8 @@ private final class GameCardCell: UITableViewCell {
         btn.tintColor = fg
         btn.setTitleColor(fg, for: .normal)
         btn.backgroundColor = bg
-        btn.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
-        btn.layer.cornerRadius = 12
+        btn.titleLabel?.font = .systemFont(ofSize: 13, weight: .semibold)
+        btn.layer.cornerRadius = 11
         btn.layer.borderWidth = 1
         btn.layer.borderColor = UIColor.white.withAlphaComponent(0.10).cgColor
     }
@@ -719,7 +768,7 @@ private final class GameCardCell: UITableViewCell {
         onImport: @escaping (UIView) -> Void
     ) {
         titleLabel.text = title
-        folderLabel.text = "Folder: \(folder)"
+        folderLabel.text = "Папка: \(folder)"
         saveBadge.text = "💾 \(saveSummary)"
         self.onPlay = onPlay
         self.onExport = onExport
