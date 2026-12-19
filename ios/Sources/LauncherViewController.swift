@@ -57,12 +57,15 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = bgColor
         appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
+        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
         appearance.shadowColor = .clear
+        navigationController?.navigationBar.prefersLargeTitles = true
         navigationController?.navigationBar.standardAppearance = appearance
         navigationController?.navigationBar.scrollEdgeAppearance = appearance
+        navigationController?.navigationBar.compactAppearance = appearance
         navigationController?.navigationBar.tintColor = accentBlue
 
-        title = "XSystem4"
+        title = "Библиотека"
 
         let refreshItem = UIBarButtonItem(
             image: UIImage(systemName: "arrow.clockwise"),
@@ -71,7 +74,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             action: #selector(reloadGames)
         )
         let importItem = UIBarButtonItem(
-            title: "Импорт",
+            image: UIImage(systemName: "plus"),
             style: .done,
             target: self,
             action: #selector(importGameFolder)
@@ -88,37 +91,30 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         headerBanner.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
 
         headerGradient.colors = [
-            UIColor(red: 30/255, green: 41/255, blue: 68/255, alpha: 1.0).cgColor,
-            UIColor(red: 19/255, green: 24/255, blue: 34/255, alpha: 1.0).cgColor,
+            UIColor(red: 28/255, green: 34/255, blue: 48/255, alpha: 1.0).cgColor,
+            UIColor(red: 22/255, green: 27/255, blue: 38/255, alpha: 1.0).cgColor,
         ]
         headerGradient.startPoint = CGPoint(x: 0, y: 0)
         headerGradient.endPoint = CGPoint(x: 1, y: 1)
         headerBanner.layer.insertSublayer(headerGradient, at: 0)
 
-        let titleLabel = UILabel()
-        titleLabel.text = "Библиотека игр"
-        titleLabel.textColor = .white
-        titleLabel.font = .systemFont(ofSize: 17, weight: .bold)
-
-        let subLabel = UILabel()
-        subLabel.text = "Быстрый запуск и ZIP-бэкап сохранений"
-        subLabel.textColor = UIColor.white.withAlphaComponent(0.65)
-        subLabel.font = .systemFont(ofSize: 11, weight: .medium)
+        let encLabel = UILabel()
+        encLabel.text = "Кодировка текста"
+        encLabel.textColor = UIColor.white.withAlphaComponent(0.85)
+        encLabel.font = .systemFont(ofSize: 14, weight: .medium)
+        encLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         encodingSegment.selectedSegmentIndex = 0
         encodingSegment.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         encodingSegment.selectedSegmentTintColor = accentBlue
-        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white, .font: UIFont.systemFont(ofSize: 12, weight: .semibold)], for: .selected)
-        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white.withAlphaComponent(0.75), .font: UIFont.systemFont(ofSize: 12, weight: .medium)], for: .normal)
-        encodingSegment.widthAnchor.constraint(equalToConstant: 146).isActive = true
+        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white, .font: UIFont.systemFont(ofSize: 13, weight: .semibold)], for: .selected)
+        encodingSegment.setTitleTextAttributes([.foregroundColor: UIColor.white.withAlphaComponent(0.75), .font: UIFont.systemFont(ofSize: 13, weight: .medium)], for: .normal)
+        encodingSegment.widthAnchor.constraint(equalToConstant: 152).isActive = true
 
-        let textStack = UIStackView(arrangedSubviews: [titleLabel, subLabel])
-        textStack.axis = .vertical
-        textStack.spacing = 2
-
-        let row = UIStackView(arrangedSubviews: [textStack, encodingSegment])
+        let row = UIStackView(arrangedSubviews: [encLabel, encodingSegment])
         row.axis = .horizontal
         row.alignment = .center
+        row.distribution = .equalSpacing
         row.spacing = 12
         row.translatesAutoresizingMaskIntoConstraints = false
         headerBanner.addSubview(row)
@@ -129,10 +125,10 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
             headerBanner.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
             headerBanner.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
             headerBanner.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-            headerBanner.heightAnchor.constraint(equalToConstant: 56),
+            headerBanner.heightAnchor.constraint(equalToConstant: 48),
 
-            row.leadingAnchor.constraint(equalTo: headerBanner.leadingAnchor, constant: 16),
-            row.trailingAnchor.constraint(equalTo: headerBanner.trailingAnchor, constant: -14),
+            row.leadingAnchor.constraint(equalTo: headerBanner.leadingAnchor, constant: 14),
+            row.trailingAnchor.constraint(equalTo: headerBanner.trailingAnchor, constant: -10),
             row.centerYAnchor.constraint(equalTo: headerBanner.centerYAnchor),
         ])
     }
@@ -145,6 +141,10 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         tableView.delegate = self
         tableView.register(GameCardCell.self, forCellReuseIdentifier: GameCardCell.reuseId)
         tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 24, right: 0)
+        let rc = UIRefreshControl()
+        rc.tintColor = accentBlue
+        rc.addTarget(self, action: #selector(handlePullToRefresh(_:)), for: .valueChanged)
+        tableView.refreshControl = rc
         view.addSubview(tableView)
 
         NSLayoutConstraint.activate([
@@ -281,6 +281,11 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         return fallback
     }
 
+    @objc private func handlePullToRefresh(_ sender: UIRefreshControl) {
+        reloadGames()
+        sender.endRefreshing()
+    }
+
     @objc private func reloadGames() {
         let fm = FileManager.default
         let docs = documentsURL()
@@ -326,7 +331,7 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         let card = UIView()
         card.translatesAutoresizingMaskIntoConstraints = false
         card.backgroundColor = cardColor
-        card.layer.cornerRadius = 18
+        card.layer.cornerRadius = 20
         card.layer.borderWidth = 1
         card.layer.borderColor = UIColor.white.withAlphaComponent(0.08).cgColor
         container.addSubview(card)
@@ -335,58 +340,51 @@ final class LauncherViewController: UIViewController, UITableViewDataSource, UIT
         icon.tintColor = accentBlue
         icon.contentMode = .scaleAspectFit
         icon.translatesAutoresizingMaskIntoConstraints = false
-        icon.widthAnchor.constraint(equalToConstant: 44).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: 36).isActive = true
+        icon.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 40).isActive = true
 
         let titleLbl = UILabel()
         titleLbl.text = "Игры не найдены"
         titleLbl.textColor = .white
-        titleLbl.font = .systemFont(ofSize: 18, weight: .bold)
+        titleLbl.font = .systemFont(ofSize: 20, weight: .bold)
+        titleLbl.textAlignment = .center
 
         let descLbl = UILabel()
-        descLbl.text = "Скопируйте папку с игрой (например, Rance03 с AliceStart.ini, Rance03.ain, *.afa, *.fnl) в: Файлы → На iPhone → XSystem4"
-        descLbl.textColor = UIColor.white.withAlphaComponent(0.72)
-        descLbl.font = .systemFont(ofSize: 12)
+        descLbl.text = "Скопируйте папку с игрой (Rance03) в:\nФайлы → На iPhone → XSystem4\nили нажмите кнопку ниже."
+        descLbl.textColor = UIColor.white.withAlphaComponent(0.70)
+        descLbl.font = .systemFont(ofSize: 14)
         descLbl.numberOfLines = 0
-
-        let textStack = UIStackView(arrangedSubviews: [titleLbl, descLbl])
-        textStack.axis = .vertical
-        textStack.spacing = 4
-
-        let topRow = UIStackView(arrangedSubviews: [icon, textStack])
-        topRow.axis = .horizontal
-        topRow.alignment = .center
-        topRow.spacing = 14
+        descLbl.textAlignment = .center
 
         let importBtn = UIButton(type: .system)
-        importBtn.setTitle(" Импортировать папку с игрой", for: .normal)
+        importBtn.setTitle(" Добавить игру", for: .normal)
         importBtn.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         importBtn.tintColor = .white
         importBtn.backgroundColor = accentBlue
-        importBtn.layer.cornerRadius = 12
-        importBtn.contentEdgeInsets = UIEdgeInsets(top: 10, left: 18, bottom: 10, right: 18)
-        importBtn.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
+        importBtn.layer.cornerRadius = 14
+        importBtn.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        importBtn.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         importBtn.addTarget(self, action: #selector(importGameFolder), for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [topRow, importBtn])
+        let stack = UIStackView(arrangedSubviews: [icon, titleLbl, descLbl, importBtn])
         stack.axis = .vertical
         stack.alignment = .center
-        stack.spacing = 14
+        stack.spacing = 12
         stack.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(stack)
 
         NSLayoutConstraint.activate([
             card.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            card.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            card.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            card.centerYAnchor.constraint(equalTo: container.centerYAnchor, constant: -16),
+            card.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
             card.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor, constant: 20),
             card.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -20),
 
-            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 20),
-            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20),
-            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
-            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22),
-            topRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -24),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
+            importBtn.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
 
         tableView.backgroundView = container

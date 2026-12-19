@@ -51,6 +51,7 @@ targets:
     sources:
       - path: Sources
       - path: Assets.xcassets
+      - path: LaunchScreen.storyboard
       - path: ../xsystem4/shaders
         type: folder
         buildPhase: resources
