@@ -9,11 +9,19 @@ BUILD_DIR="$ROOT_DIR/build-ios"
 STAGE_DIR="$BUILD_DIR/stage"
 OUT_IPA="$ROOT_DIR/Rance03_iOS.ipa"
 
+# Prefer Homebrew keg-only bison 3.x and flex over macOS /usr/bin/bison 2.3
+for p in /opt/homebrew/opt/bison/bin /opt/homebrew/opt/flex/bin /usr/local/opt/bison/bin /usr/local/opt/flex/bin; do
+  [ -d "$p" ] && export PATH="$p:$PATH"
+done
+BISON_BIN="$(command -v bison)"
+echo "==> Using bison: $BISON_BIN ($("$BISON_BIN" --version | head -n 1))"
+
 echo "==> Configuring CMake superbuild ($IOS_PLATFORM, $BUILD_TYPE)..."
 cmake -S "$SCRIPT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
   -DXSYS4_IOS_PLATFORM="$IOS_PLATFORM" \
-  -DIOS_DEPLOYMENT_TARGET=14.0
+  -DIOS_DEPLOYMENT_TARGET=14.0 \
+  -DBISON_EXECUTABLE="$BISON_BIN"
 
 echo "==> Building static dependencies and libxsystem4.a..."
 cmake --build "$BUILD_DIR" --parallel

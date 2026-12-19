@@ -202,11 +202,17 @@ ExternalProject_Add(
              -DSDL_OPENGLES=ON
 )
 
+set(XSYS4_EXTRA_ARGS "")
+if(DEFINED BISON_EXECUTABLE)
+  list(APPEND XSYS4_EXTRA_ARGS -DBISON_EXECUTABLE=${BISON_EXECUTABLE})
+endif()
+
 ExternalProject_Add(
   xsystem4
   SOURCE_DIR ${xsystem4Dir}
   CMAKE_ARGS ${COMMON_CMAKE_ARGS}
              -DCMAKE_MODULE_PATH=${CMAKE_CURRENT_LIST_DIR}/cmake
+             ${XSYS4_EXTRA_ARGS}
   BUILD_ALWAYS YES
 )
 ExternalProject_Add_StepDependencies(xsystem4 configure
