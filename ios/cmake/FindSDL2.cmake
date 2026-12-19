@@ -1,0 +1,16 @@
+# Prefer pre-installed static SDL2 from the iOS staging prefix.
+if (NOT TARGET SDL2::SDL2 AND NOT TARGET SDL2::SDL2-static)
+  find_path(SDL2_INCLUDE_DIR SDL.h
+    PATHS ${CMAKE_STAGING_PREFIX}/include/SDL2 ${CMAKE_STAGING_PREFIX}/include
+    NO_DEFAULT_PATH)
+  find_library(SDL2_LIBRARY NAMES SDL2 SDL2-static
+    PATHS ${CMAKE_STAGING_PREFIX}/lib
+    NO_DEFAULT_PATH)
+  if (SDL2_INCLUDE_DIR AND SDL2_LIBRARY)
+    add_library(SDL2::SDL2 STATIC IMPORTED)
+    set_target_properties(SDL2::SDL2 PROPERTIES
+      IMPORTED_LOCATION "${SDL2_LIBRARY}"
+      INTERFACE_INCLUDE_DIRECTORIES "${SDL2_INCLUDE_DIR}")
+    set(SDL2_FOUND TRUE)
+  endif()
+endif()

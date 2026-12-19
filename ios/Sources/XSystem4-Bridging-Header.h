@@ -1,0 +1,6 @@
+#ifndef XSYSTEM4_BRIDGING_HEADER_H
+#define XSYSTEM4_BRIDGING_HEADER_H
+
+#import "XSystem4IOSBridge.h"
+
+#endif /* XSYSTEM4_BRIDGING_HEADER_H */

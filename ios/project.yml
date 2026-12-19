@@ -1,0 +1,81 @@
+name: XSystem4
+options:
+  bundleIdPrefix: io.github.kichikuou
+  deploymentTarget:
+    iOS: "14.0"
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: "c++17"
+    CLANG_ENABLE_MODULES: YES
+    SWIFT_OBJC_BRIDGING_HEADER: Sources/XSystem4-Bridging-Header.h
+    HEADER_SEARCH_PATHS:
+      - $(SRCROOT)/../xsystem4/include
+      - $(SRCROOT)/../xsystem4/subprojects/libsys4/include
+      - $(SRCROOT)/../build-ios/stage/include
+      - $(SRCROOT)/../build-ios/stage/include/SDL2
+      - $(SRCROOT)/../build-ios/stage/include/freetype2
+    LIBRARY_SEARCH_PATHS:
+      - $(SRCROOT)/../build-ios/stage/lib
+    OTHER_LDFLAGS:
+      - -force_load $(SRCROOT)/../build-ios/stage/lib/libxsystem4.a
+      - -lSDL2
+      - -lsys4
+      - -lfreetype
+      - -lsndfile
+      - -lvorbisfile
+      - -lvorbisenc
+      - -lvorbis
+      - -logg
+      - -lturbojpeg
+      - -lwebp
+      - -lpng16
+      - -ldeflate
+      - -lffi
+      - -lcglm
+      - -lz
+      - -lm
+      - -lc++
+
+targets:
+  XSystem4:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: Sources
+      - path: ../xsystem4/shaders
+        type: folder
+        buildPhase: resources
+      - path: ../xsystem4/fonts
+        type: folder
+        buildPhase: resources
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kichikuou.xsystem4
+        PRODUCT_NAME: XSystem4
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        DEAD_CODE_STRIPPING: NO
+    dependencies:
+      - sdk: OpenGLES.framework
+      - sdk: GLKit.framework
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudio.framework
+      - sdk: CoreGraphics.framework
+      - sdk: QuartzCore.framework
+      - sdk: GameController.framework
+      - sdk: CoreHaptics.framework
+      - sdk: CoreMotion.framework
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+      - sdk: Metal.framework
+      - sdk: UniformTypeIdentifiers.framework

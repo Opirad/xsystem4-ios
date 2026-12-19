@@ -1,0 +1,40 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios_platform:
+        description: "Target platform (OS64 or SIMULATORARM64)"
+        required: false
+        default: "OS64"
+      build_type:
+        description: "CMake/Xcode build configuration"
+        required: false
+        default: "Release"
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: brew install cmake ninja xcodegen flex bison
+
+      - name: Build Rance03_iOS.ipa
+        env:
+          IOS_PLATFORM: ${{ github.event.inputs.ios_platform || 'OS64' }}
+          BUILD_TYPE: ${{ github.event.inputs.build_type || 'Release' }}
+        run: |
+          chmod +x ios/build-ipa.sh
+          ./ios/build-ipa.sh
+
+      - name: Upload Rance03_iOS.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rance03_iOS.ipa
+          path: Rance03_iOS.ipa
+          if-no-files-found: error
