@@ -58,8 +58,6 @@ targets:
       - path: ../xsystem4/fonts
         type: folder
         buildPhase: resources
-    info:
-      path: Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.kichikuou.xsystem4

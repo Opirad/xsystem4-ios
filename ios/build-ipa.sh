@@ -70,6 +70,10 @@ if [ ! -d "$APP_PATH" ]; then
   exit 1
 fi
 
+echo "==> Verifying app bundle Info.plist & resources..."
+ls -la "$APP_PATH"
+plutil -p "$APP_PATH/Info.plist"
+
 echo "==> Packaging $OUT_IPA..."
 PAYLOAD_DIR="$BUILD_DIR/ipa/Payload"
 rm -rf "$BUILD_DIR/ipa" "$OUT_IPA"
